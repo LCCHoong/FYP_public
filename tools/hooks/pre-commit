@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Blocks a commit if any staged file:
+#   - is under data/xml/ or xml/ (raw captures)
+#   - is personal.txt or .env
+#   - contains a line from personal.txt, a Malaysian phone number or an email address
+# Matches are reported by file and line number only; the matched text is never printed.
+# Install once:  git config core.hooksPath tools/hooks
+# PERSONAL_FILE can point at another list (used only to test the hook).
+set -u
+root=$(git rev-parse --show-toplevel)
+personal=${PERSONAL_FILE:-$root/personal.txt}
+fail=0
+
+if [ ! -s "$personal" ]; then
+    echo "pre-commit: $personal is missing or empty, so personal data cannot be checked. Commit blocked."
+    exit 1
+fi
+
+phone='(\+?6?0)[ -]?1[0-9][ -]?[0-9]{3,4}[ -]?[0-9]{4}'
+email='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+plist=$(mktemp); trap 'rm -f "$plist" "$blob"' EXIT
+grep -v '^[[:space:]]*$' "$personal" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' > "$plist"
+blob=$(mktemp)
+
+while IFS= read -r -d '' f; do
+    case "$f" in
+        data/xml/*|xml/*) echo "pre-commit: BLOCKED $f (raw capture folder)"; fail=1; continue ;;
+    esac
+    case "$(basename "$f")" in
+        personal.txt|.env|.env.*) echo "pre-commit: BLOCKED $f (private file)"; fail=1; continue ;;
+    esac
+    git show ":$f" > "$blob" 2>/dev/null || continue
+    # Skip binary files (PNG etc.): text in images is checked by scrub, not here
+    grep -qI . "$blob" || continue
+    lines=$(grep -n -i -F -f "$plist" "$blob" | cut -d: -f1 | tr '\n' ' ')
+    [ -n "$lines" ] && { echo "pre-commit: BLOCKED $f line(s) $lines(matches personal.txt)"; fail=1; }
+    lines=$(grep -n -E "$phone" "$blob" | cut -d: -f1 | tr '\n' ' ')
+    [ -n "$lines" ] && { echo "pre-commit: BLOCKED $f line(s) $lines(Malaysian phone number)"; fail=1; }
+    lines=$(grep -n -E "$email" "$blob" | cut -d: -f1 | tr '\n' ' ')
+    [ -n "$lines" ] && { echo "pre-commit: BLOCKED $f line(s) $lines(email address)"; fail=1; }
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [ "$fail" -ne 0 ]; then
+    echo "pre-commit: commit blocked. Unstage or fix the files above."
+    exit 1
+fi
+exit 0
