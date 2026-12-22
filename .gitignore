@@ -1,28 +1,33 @@
-# Raw captures: contain personal data, never commit
+# Raw captures: personal data, never commit
 data/xml/
-xml/
-# Personal strings used by scrub and the pre-commit hook
 personal.txt
-# Scrubbed data: kept out of git until each batch is checked by eye
+# Project spec for Claude: has personal details, stays local
+CLAUDE.md
+# Scrubbed data: remove this line once each batch is checked by eye
 data/clean/
-results/
-
 # Secrets
 .env
 .env.*
-
+*.key
+# Models and runs
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.ckpt
+*.safetensors
+*.bin
+models/
+runs/
+checkpoints/
+label_studio_data/
 # Python
 .venv/
 venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-
-# Model files
-*.pt
-*.pth
-*.ckpt
-*.safetensors
-*.onnx
-*.bin
-models/
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
