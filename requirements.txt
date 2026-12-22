@@ -1,0 +1,10 @@
+# Python 3.12. Install: .venv/bin/pip install -r requirements.txt
+# The next line lets pip find the ROCm builds of torch (AMD GPU)
+--extra-index-url https://download.pytorch.org/whl/rocm10.2
+torch==2.16.0+rocm10.2
+torchvision==0.29.2+rocm10.0
+uiautomator2==3.15.2
+pillow==13.0.0
+lxml==6.2.1
+pandas==3.1.2
+rapidocr-onnxruntime==1.4.4
