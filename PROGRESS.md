@@ -16,6 +16,16 @@
 - Nothing Phone (1) over Tailscale and wireless ADB (port 5555). Tested on mobile data on 22 Dec.
 - Wireless mode turns off if the phone restarts. Plug in USB and run `adb -d tcpip 5555` again.
 
+## Capture
+- Run (fish): `.venv/bin/python capture/capture.py`. Ctrl+C stops it.
+- Open the screen on the phone by hand, answer the prompts, hold still, press Enter.
+- Check saved files: `.venv/bin/python capture/capture.py --check`
+- Files go to `data/xml/` (raw, never commit). One row per capture goes to `data/meta/captures.csv`.
+- It uses a USB phone first, then the last wireless address. `FYP_PHONE` forces one.
+- If the link drops: nothing from that capture is saved. Fix the link, then press Enter to try again.
+  - USB: replug the cable and unlock the phone.
+  - Wireless: check Tailscale is on. After a phone restart, plug in USB and run `adb -d tcpip 5555`.
+
 ## Log
 
 ### 19–22 Dec 2026: environment setup
@@ -29,4 +39,17 @@
 
 Not done yet:
 - scrub/compare.py has not been run with the newer rapidocr (1.4.4, was 1.2.3).
-- Capture script, progress tracker, scrub review tool and the 30-screen pilot.
+- Progress tracker, scrub review tool and the 30-screen pilot.
+
+### 23 Dec 2026: capture script
+- Built capture/capture.py. It only reads the screen. It never taps, types or opens apps.
+- Trip cancelled, so capture runs on the PC with an Enter key trigger.
+- Made 2 real captures (1 Shopee product, 1 Lazada search). Both passed `--check`.
+- Reset the USB link during a capture. Nothing was saved and it reconnected.
+
+Not done yet:
+- Capture over wireless ADB or mobile data has not been tested with this script.
+- Decide if captures.csv should be committed. It is untracked for now, so do not use `git add .`
+- Celp to rewrite the code personally after capture is finished.
+
+Next: progress tracker, scrub review tool, then the 30-screen pilot.
